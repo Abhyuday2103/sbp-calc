@@ -218,7 +218,13 @@ textarea:focus{box-shadow:0 0 0 2px #d4b07a}
 
 /* hidden utility */
 .hidden{display:none!important}
+/* quote customer card */
+select.nf-select{border:none;background:#f5f0eb;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:15px;font-weight:500;color:#1a1714;outline:none;flex:1;min-width:0;text-align:right;-webkit-appearance:none;appearance:none}
+.nf-addr{flex:1;min-width:0;text-align:right;font-size:13px;line-height:1.45;color:#5f584c;white-space:pre-line}
+.nf-addr b{color:#1a1714;font-weight:600}
+.nf-warn{color:#b4532a}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
 <div class="app">
@@ -421,18 +427,17 @@ textarea:focus{box-shadow:0 0 0 2px #d4b07a}
       </div>
       <div class="row" id="q-delivery-row" style="flex-wrap:wrap">
         <div style="display:flex;align-items:center;width:100%;gap:12px">
-          <div class="row-label">Delivery fee<small class="row-sub">Per slab</small></div>
+          <div class="row-label">Delivery fee<small class="row-sub">Flat amount, you set it</small></div>
           <div class="toggle-wrap" id="q-del-toggle"><div class="toggle-track"></div><div class="toggle-thumb"></div></div>
         </div>
         <div class="fee-row hidden" id="q-fee-row" style="align-items:center">
-          <div class="row-label" style="flex:1">Fee per slab</div>
+          <div class="row-label" style="flex:1">Delivery fee</div>
           <span style="font-size:13px;color:#b8965a;margin-right:-4px;flex-shrink:0">$</span>
-          <input id="q-del-fee" type="number" inputmode="decimal" placeholder="50" value="50">
-          <span class="row-unit">/ slab</span>
+          <input id="q-del-fee" type="number" inputmode="decimal" placeholder="Amount" value="">
         </div>
       </div>
       <div class="row">
-        <div class="row-label">Online payment<small class="row-sub">2% transaction fee</small></div>
+        <div class="row-label">Card payment<small class="row-sub">3% card processing fee</small></div>
         <div class="toggle-wrap" id="q-txn-toggle"><div class="toggle-track"></div><div class="toggle-thumb"></div></div>
       </div>
     </div>
@@ -537,14 +542,62 @@ textarea:focus{box-shadow:0 0 0 2px #d4b07a}
   <div id="panel-netfinal" class="panel">
     <div class="client-header">
       <div>
-        <div class="client-eyebrow">Client</div>
+        <div class="client-eyebrow">Quote for</div>
         <div class="client-name empty" id="nf-client-display">No client set</div>
         <div class="client-date" id="nf-date-display"></div>
-        <div class="so-number" id="nf-so-display">SO # —</div>
+        <div class="so-number" id="nf-so-display">Quote # —</div>
       </div>
       <div>
-        <div class="tax-label">Tax (8.25%)</div>
+        <div class="tax-label" id="nf-tax-label">Tax (8.25%)</div>
         <div class="toggle-wrap" id="nf-tax-toggle"><div class="toggle-track"></div><div class="toggle-thumb"></div></div>
+      </div>
+    </div>
+
+    <div class="sl">Customer</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-label">Customer<small class="row-sub" id="nf-book-hint">From your contact list</small></div>
+        <input id="nf-cust" class="wide" type="text" list="nf-cust-list" placeholder="Type a company" autocomplete="off">
+        <datalist id="nf-cust-list"></datalist>
+      </div>
+      <div class="row">
+        <div class="row-label">Contact</div>
+        <select id="nf-contact" class="wide nf-select"><option value="">No contact</option></select>
+      </div>
+      <div class="row">
+        <div class="row-label">Ship to</div>
+        <select id="nf-shipto" class="wide nf-select"><option value="billing">Same as Bill To</option></select>
+      </div>
+      <div class="row" style="align-items:flex-start">
+        <div class="row-label">Addresses</div>
+        <div id="nf-addr" class="nf-addr">Pick a customer</div>
+      </div>
+      <div class="row">
+        <div class="row-label">Project / PO<small class="row-sub">Leave blank if they're shopping around</small></div>
+        <input id="nf-project" class="wide" type="text" placeholder="e.g. Shillings">
+      </div>
+      <div class="row">
+        <div class="row-label">Client code<small class="row-sub">Used in the quote number</small></div>
+        <input id="nf-code" class="wide" type="text" placeholder="e.g. WGD" maxlength="10">
+      </div>
+      <div class="row">
+        <div class="row-label">Sales rep<small class="row-sub">Remembered on this device</small></div>
+        <input id="nf-rep" class="wide" type="text" placeholder="e.g. AP / GG">
+      </div>
+      <div class="row">
+        <div class="row-label">Payment terms</div>
+        <input id="nf-terms" class="wide" type="text" placeholder="e.g. Cheque on delivery">
+      </div>
+      <div class="row" style="flex-wrap:wrap">
+        <div style="display:flex;align-items:center;width:100%;gap:12px">
+          <div class="row-label">Delivery fee<small class="row-sub">Flat amount, you set it</small></div>
+          <div class="toggle-wrap" id="nf-del-toggle"><div class="toggle-track"></div><div class="toggle-thumb"></div></div>
+        </div>
+        <div class="fee-row hidden" id="nf-fee-row" style="align-items:center">
+          <div class="row-label" style="flex:1">Delivery fee</div>
+          <span style="font-size:13px;color:#b8965a;margin-right:-4px;flex-shrink:0">$</span>
+          <input id="nf-del-fee" type="number" inputmode="decimal" placeholder="Amount" value="">
+        </div>
       </div>
     </div>
 
@@ -566,8 +619,12 @@ textarea:focus{box-shadow:0 0 0 2px #d4b07a}
       <div class="totals-panel">
         <div class="totals-rows">
           <div class="totals-row" id="nf-row-subtotal">
-            <span class="totals-label">Subtotal (before tax)</span>
+            <span class="totals-label">Material subtotal</span>
             <span class="totals-value" id="nf-subtotal">$0.00</span>
+          </div>
+          <div class="totals-row hidden" id="nf-row-del">
+            <span class="totals-label">Delivery fee</span>
+            <span class="totals-value" id="nf-del-amt">$0.00</span>
           </div>
           <div class="totals-row hidden" id="nf-row-tax">
             <span class="totals-label">Tax (8.25%)</span>
@@ -581,17 +638,17 @@ textarea:focus{box-shadow:0 0 0 2px #d4b07a}
       </div>
       <div class="action-row">
         <button class="btn btn-stone" id="nf-clear">Clear all</button>
-        <button class="btn btn-gold" id="nf-email">✉ Send quote</button>
+        <button class="btn btn-gold" id="nf-email">Make quote PDF</button>
       </div>
     </div>
   </div>
 
   <!-- ═══════════════════ SO LOOKUP ═══════════════════ -->
   <div id="panel-lookup" class="panel">
-    <input id="lookup-search" class="search-box" type="text" placeholder="Search by SO # or client name…">
+    <input id="lookup-search" class="search-box" type="text" placeholder="Search by quote # or client name…">
 
     <div id="lookup-empty" class="card">
-      <div class="empty">No sales orders sent yet.<br>Orders are saved here automatically<br>when you tap "Send quote".</div>
+      <div class="empty">No quotes yet.<br>Quotes are saved here automatically<br>when you tap "Make quote PDF".</div>
     </div>
 
     <div id="lookup-list"></div>
@@ -652,6 +709,7 @@ const GROUP_PRICES = {
 /* sales tax rate — change this one line when the rate moves */
 const TAX_RATE  = 0.0825;
 const TAX_LABEL = '8.25%';
+const CARD_FEE  = 0.03;
 
 /* thickness discount off the 3CM list price, $ per sqft */
 const THICK_ADJUST = {
@@ -935,9 +993,9 @@ function calcQuote(){
   const taxAmt    = qTax ? preTax*TAX_RATE : 0;
   const withTax   = preTax+taxAmt;
   const delFee    = parseFloat($('q-del-fee').value)||0;
-  const delAmt    = qDel ? delFee*qty : 0;
+  const delAmt    = qDel ? delFee : 0;
   const withDel   = withTax+delAmt;
-  const txnAmt    = qTxn ? withDel*0.02 : 0;
+  const txnAmt    = qTxn ? withDel*CARD_FEE : 0;
   const grand     = withDel+txnAmt;
 
   $('q-grand-display').textContent = Math.round(grand).toLocaleString('en-US');
@@ -950,7 +1008,7 @@ function calcQuote(){
     {l:'Price with tax',       v:money(withTax),   show:qTax},
     {l:'Delivery fees',        v:money(delAmt),    show:qDel},
     {l:'Price with delivery',  v:money(withDel),   show:qDel},
-    {l:'Transaction fee (2%)', v:money(txnAmt),    show:qTxn},
+    {l:'Card fee (3%)',        v:money(txnAmt),    show:qTxn},
   ].filter(r=>r.show);
 
   $('q-result-rows').innerHTML = rows.map(r=>`
@@ -1006,12 +1064,12 @@ function calcReverse(){
 
 /* ── Net Final ── */
 function updateNFClientHeader(){
-  const cn = $('q-client').value.trim();
+  const cn = ($('nf-cust') && $('nf-cust').value.trim()) || $('q-client').value.trim();
   const el = $('nf-client-display');
   if(cn){ el.textContent=cn; el.classList.remove('empty'); }
   else  { el.textContent='No client set'; el.classList.add('empty'); }
   $('nf-date-display').textContent = $('q-date').value || today();
-  $('nf-so-display').textContent = currentSO ? `SO # ${currentSO}` : 'SO # —';
+  $('nf-so-display').textContent = 'Quote # ' + (currentSO || previewQuoteNo());
 }
 
 function renderNetFinal(){
@@ -1020,9 +1078,8 @@ function renderNetFinal(){
   $('nf-table').classList.toggle('hidden', !hasItems);
   if(!hasItems) return;
 
-  const sub   = netItems.reduce((s,i)=>s+in2ft2(i.l,i.h)*i.qty*i.ppsf, 0);
-  const taxAmt= nfTax ? sub*TAX_RATE : 0;
-  const total = sub+taxAmt;
+  const t     = nfTotals();
+  const sub   = t.sub, taxAmt = t.tax, total = t.total;
 
   $('nf-items').innerHTML = netItems.map(item=>{
     const lineTotal = in2ft2(item.l,item.h)*item.qty*item.ppsf;
@@ -1055,7 +1112,9 @@ function renderNetFinal(){
     });
   });
 
-  $('nf-subtotal').textContent = money(sub);
+  $('nf-subtotal').textContent = money(t.mat);
+  $('nf-row-del').classList.toggle('hidden', !t.del);
+  $('nf-del-amt').textContent = money(t.del);
   $('nf-row-tax').classList.toggle('hidden', !nfTax);
   $('nf-tax-amt').textContent  = money(taxAmt);
   $('nf-total').textContent    = money(total);
@@ -1458,17 +1517,13 @@ $('q-add-net').addEventListener('click',()=>{
     photo  = absUrl(qStockColor.full);
     photo2 = absUrl(qStockColor.close);
   }
-  if(netItems.length===0 && !currentSO){
-    currentSO = generateSerial();
-    save('sbpCurrentSO', currentSO);
-  }
   netItems.push({id:Date.now(), color, dimLabel, lot, photo, photo2,
                  finish:qFinish, thick:qThick, rate:qRate, ful:qFul,
                  l, h, qty:parseInt($('q-qty').value)||1, ppsf});
   save('sbpNF', netItems);
   updateNFClientHeader();
   renderNetFinal();
-  showToast(`"${color}" added to ${currentSO} ✓`);
+  showToast(`"${color}" added to the quote ✓`);
 });
 
 /* ── Save quote ── */
@@ -1514,7 +1569,7 @@ $('q-copy').addEventListener('click',()=>{
   ].filter(Boolean);
   if(qTax){lines.push(`Tax (${TAX_LABEL}):        ${money(parseFloat(panel.dataset.taxAmt))}`);lines.push(`Price with tax:     ${money(parseFloat(panel.dataset.withTax))}`);}
   if(qDel){lines.push(`Delivery:           ${money(parseFloat(panel.dataset.delAmt))}`);lines.push(`With delivery:      ${money(parseFloat(panel.dataset.withDel))}`);}
-  if(qTxn) lines.push(`Transaction (2%):   ${money(parseFloat(panel.dataset.txnAmt))}`);
+  if(qTxn) lines.push(`Card fee (3%):      ${money(parseFloat(panel.dataset.txnAmt))}`);
   lines.push('',`GRAND TOTAL:        $${Math.round(parseFloat(panel.dataset.grand)).toLocaleString('en-US')}`);
   const notes=$('q-notes').value.trim();
   if(notes) lines.push('',`Notes: ${notes}`);
@@ -1543,56 +1598,10 @@ $('q-reset').addEventListener('click',()=>{
   $('q-ppsf').value='';$('q-qty').value='1';$('q-notes').value='';
   if(qTax){qTax=false;$('q-tax-toggle').classList.remove('on');}
   if(qDel){qDel=false;$('q-del-toggle').classList.remove('on');$('q-fee-row').classList.add('hidden');}
-  $('q-del-fee').value='50';
+  $('q-del-fee').value='';
   if(qTxn){qTxn=false;$('q-txn-toggle').classList.remove('on');}
   $('q-result').classList.add('hidden');
   showToast('Cleared');
-});
-
-/* ── Email Net Final ── */
-$('nf-email').addEventListener('click',()=>{
-  if(!netItems.length){ showToast('No items to send'); return; }
-  if(!currentSO){ currentSO = generateSerial(); save('sbpCurrentSO', currentSO); updateNFClientHeader(); }
-  const client  = $('q-client').value.trim()||'Client';
-  const date    = $('q-date').value||today();
-  const subject = `Sales Order ${currentSO} — ${client} — ${date}`;
-  const sub     = netItems.reduce((s,i)=>s+in2ft2(i.l,i.h)*i.qty*i.ppsf,0);
-  const taxAmt  = nfTax?sub*TAX_RATE:0;
-  const total   = sub+taxAmt;
-  const lines   = [`SO #: ${currentSO}`,`Client: ${client}`,`Date: ${date}`,``,`SALES ORDER`,`─────────────────────────────────────`];
-  netItems.forEach((item,i)=>{
-    const lt=in2ft2(item.l,item.h)*item.qty*item.ppsf;
-    lines.push(``,`${i+1}. ${item.color}`);
-    if(item.finish||item.thick) lines.push(`   Finish     : ${[item.finish,item.thick].filter(Boolean).join(' / ')}`);
-    if(item.lot) lines.push(`   Lot/Serial : ${item.lot}`);
-    lines.push(
-      `   Dimensions : ${item.dimLabel}`,
-      `   Quantity   : ${item.qty} slab${item.qty>1?'s':''}`,
-      `   Price/ft²  : $${item.ppsf.toFixed(2)}${item.rate?' ('+item.rate+(item.ful?', '+item.ful:'')+')':''}`,
-      `   Line total : ${money(lt)}`);
-    if(item.photo)  lines.push(`   Slab photo : ${item.photo}`);
-    if(item.photo2) lines.push(`   Close-up   : ${item.photo2}`);
-  });
-  lines.push(``,`─────────────────────────────────────`,`Subtotal (before tax) : ${money(sub)}`);
-  if(nfTax) lines.push(`Tax (${TAX_LABEL})           : ${money(taxAmt)}`);
-  lines.push(`TOTAL                 : ${money(total)}`,``,`─────────────────────────────────────`,`Sent from SBP Slab Calculator`);
-
-  // archive this order for SO Lookup
-  soArchive.unshift({
-    so: currentSO,
-    client,
-    date,
-    items: JSON.parse(JSON.stringify(netItems)),
-    subtotal: sub,
-    taxApplied: nfTax,
-    taxAmt,
-    total,
-    sentAt: Date.now()
-  });
-  save('sbpSOArchive', soArchive);
-
-  window.location.href=`mailto:Abhi@pacsurfaces.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
-  showToast('Opening Mail…');
 });
 
 /* ── Clear Net Final ── */
@@ -1732,6 +1741,272 @@ $('lookup-clear-btn').addEventListener('click', ()=>{
   renderLookup('');
   showToast('Lookup history cleared');
 });
+
+/* ══════════ Quote builder: customer from the contact list, quote number, PDF ══════════ */
+const BOOK_KEY = 'mailmerge_contacts_v1';            // same site as the list builder, so its saved list is readable here
+const MONTHS   = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const FILLER   = ['llc','inc','co','corp','corporation','ltd','company','and','of','the','&'];
+const SBP_INFO = ['Surfaces by Pacific','1300 Mark St.','Elk Grove Village, IL 60007','P: 630-475-8861 / 630-594-4992','www.surfacesbypacific.com'];
+const VALIDITY = 'Pricing is for the project/PO listed above. Valid 30 days from the quote date unless noted. Subject to change without notice.';
+const TERMS = [
+ ['IMPORTANT SAFETY NOTICE','The product(s) you have purchased may contain materials that expose you to crystalline silica dust, which is associated with the risk of silicosis, a serious lung disease. Please review our safety guidelines and take all necessary precautions. Proper ventilation and the use of appropriate personal protective equipment (PPE) are required when handling this product. For full details on our fabrication safety, please review our https://www.surfacesbypacific.com/fabrication-and-safety/'],
+ ['PRODUCT VARIATION & RETURN POLICY','Natural Variations: Each slab varies in color, pattern, and movement. Customers are responsible for inspecting all slabs upon receipt.\nQuality Inspection: Any claims regarding quality issues must be made at the time of delivery. Claims made after delivery will not be accepted.\nReturns: Non-quality-related returns are subject to a 15% restocking fee and must be made within two weeks of purchase. Returns are not accepted after two weeks.'],
+ ['HONED, BRUSHED or LEATHER FINISHES - CARE & WARRANTY NOTICE','Surface Characteristics: Honed and leather finishes have a lower sheen than polished surfaces and require more maintenance. Due to their increased surface exposure, these finishes are more prone to showing marks from daily use, especially on darker colors.\nCommon Surface Marks: These may include fingerprints, metal marks from key rings, cookware, utensils, dirt, food stains, and liquid spots.\nCare Instructions: Customers must follow the official care and maintenance guide available on our website.\nWarranty Disclaimer: The supplier\'s warranty covers structural manufacturing defects only. Temporary marks from normal use are not covered.'],
+ ['WARRANTY POLICY','For full details on our warranty coverage, please review our policy at: www.surfacesbypacific.com/warranty-form'],
+ ['PAYMENT TERMS & FEES','Online Payment: https://securepayment.link/surfacesbypacific/\nLate Payments: Any invoice that remains unpaid after the due date is subject to a 1.5% finance charge per month, where legally permissible. Additional collection costs, attorney\'s fees, and other applicable charges will be added to delinquent accounts.\nCredit Card Processing Fee: A 3% processing fee applies to all online portal card payments.\nDebit Card Processing Fee: A 0% processing fee applies to all online portal card payments.'],
+ ['LIABILITY WAIVER & RELEASE','By signing below, I voluntarily acknowledge and assume all risks related to the loading/unloading of materials, including but not limited to injuries, property damage, and financial losses. I acknowledge that such risks may arise from negligence or carelessness, whether my own or that of others involved.\nTo the fullest extent permitted by law, I hereby waive, release, and discharge Surfaces by Pacific, its owners, employees, contractors, agents, and affiliates from any claims, demands, damages, liabilities, legal actions, or costs, whether known or unknown, arising from activities on Surfaces by Pacific\'s premises, including the loading/unloading of materials.\nI further agree that this waiver is binding upon myself, my heirs, assigns, and legal representatives and that if any provision is found to be unenforceable, the remaining terms shall remain in full force and effect.']
+];
+
+let book   = {contacts:[], companies:{}, names:[]};
+let nfDel  = false;
+
+const normName = s => String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const esc      = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function loadBook(){
+  let raw=null; try{ raw=JSON.parse(localStorage.getItem(BOOK_KEY)||'null'); }catch(e){}
+  let contacts=[], companies={};
+  if(Array.isArray(raw)) contacts=raw;
+  else if(raw){ contacts=raw.contacts||[]; companies=raw.companies||{}; }
+  const names={};
+  Object.keys(companies).forEach(k=>{ if(companies[k]&&companies[k].name) names[k]=companies[k].name; });
+  contacts.forEach(c=>{ if(c&&c.company){ const k=normName(c.company); if(!names[k]) names[k]=c.company; } });
+  book={contacts, companies, names:Object.values(names).sort((a,b)=>a.localeCompare(b))};
+  $('nf-cust-list').innerHTML = book.names.map(n=>`<option value="${esc(n)}">`).join('');
+  $('nf-book-hint').textContent = book.names.length
+    ? `${book.names.length} companies in your contact list`
+    : 'Contact list not found on this device';
+}
+
+function custRecord(){
+  const name=$('nf-cust').value.trim(); if(!name) return null;
+  const k=normName(name);
+  const co=book.companies[k]||null;
+  const addrs=(co&&co.addresses)||[];
+  const people=book.contacts.filter(c=>normName(c.company)===k && c.status!=='Left');
+  return {
+    name:(co&&co.name)||(people[0]&&people[0].company)||name, key:k,
+    billing:addrs.find(a=>a.type==='billing')||addrs[0]||null,
+    showrooms:addrs.filter(a=>a.type==='showroom'),
+    people, known:!!co||people.length>0
+  };
+}
+const fmtAddr  = a => !a ? '' : [a.street, [a.city,[a.state,a.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+const stateOf  = a => String((a&&a.state)||'').trim().toUpperCase();
+const isIL     = a => ['IL','ILLINOIS'].includes(stateOf(a));
+function shipAddr(r){
+  if(!r) return null;
+  const v=$('nf-shipto').value;
+  return v==='billing' ? r.billing : (r.showrooms.find(a=>a.id===v)||r.billing);
+}
+function setNfTax(v){ nfTax=v; $('nf-tax-toggle').classList.toggle('on',v); }
+
+/* client code: acronym first word stays, one word stays whole, otherwise initials */
+function suggestCode(name){
+  const words=String(name).replace(/[.,]/g,' ').split(/\s+/).filter(Boolean);
+  let kept=words.filter(w=>!FILLER.includes(w.toLowerCase().replace(/[^a-z&]/g,'')) && /[A-Za-z0-9]/.test(w));
+  if(!kept.length) kept=words;
+  if(!kept.length) return '';
+  const first=kept[0].replace(/[^A-Za-z0-9]/g,'');
+  if(first.length>=2 && /[A-Z]/.test(first) && first===first.toUpperCase()) return first.slice(0,8);
+  if(kept.length===1) return first.slice(0,8);
+  return kept.map(w=>w.replace(/[^A-Za-z0-9]/g,'').charAt(0).toUpperCase()).join('').slice(0,8);
+}
+
+/* quote number: CODE + mondd + project, or CODE + mondd + #n (n = your quotes today) */
+function peekCount(){ const stub=dateStub(new Date()); const log=load('sbpSerialLog')||{date:'',count:0}; return log.date===stub?log.count+1:1; }
+function takeCount(){ const stub=dateStub(new Date()); let log=load('sbpSerialLog')||{date:'',count:0}; if(log.date!==stub) log={date:stub,count:0}; log.count+=1; save('sbpSerialLog',log); return log.count; }
+const projSlug = () => $('nf-project').value.trim().replace(/[^A-Za-z0-9]/g,'');
+function buildQuoteNo(n){
+  const d=new Date();
+  const code=$('nf-code').value.trim().replace(/[^A-Za-z0-9]/g,'')||'Client';
+  const p=projSlug();
+  return code+MONTHS[d.getMonth()]+d.getDate()+(p?p:'#'+n);
+}
+function previewQuoteNo(){ try{ return buildQuoteNo(peekCount()); }catch(e){ return '—'; } }
+
+function nfTotals(){
+  const mat=netItems.reduce((s,i)=>s+in2ft2(i.l,i.h)*i.qty*i.ppsf,0);
+  const del=nfDel?(parseFloat($('nf-del-fee').value)||0):0;
+  const sub=mat+del, tax=nfTax?sub*TAX_RATE:0;
+  return {mat, del, sub, tax, total:sub+tax};
+}
+
+function updateTaxLabel(){
+  const r=custRecord(), a=r&&shipAddr(r);
+  $('nf-tax-label').textContent = !stateOf(a) ? 'Tax (8.25%)' : (isIL(a) ? 'IL tax (8.25%)' : 'Out of state, 0%');
+}
+function refreshCustomer(){
+  const r=custRecord(), el=$('nf-addr');
+  if(!r) el.textContent='Pick a customer';
+  else if(!r.known) el.innerHTML='<span class="nf-warn">Not in your contact list. Add it there to fill addresses.</span>';
+  else {
+    const b=r.billing, s=shipAddr(r);
+    const line=a=>fmtAddr(a)?esc(fmtAddr(a)):'<span class="nf-warn">No address yet</span>';
+    el.innerHTML=`<b>Bill to</b>\n${line(b)}\n<b>Ship to</b>\n${line(s)}`;
+    if(stateOf(s)) setNfTax(isIL(s));
+    else el.innerHTML+='\n<span class="nf-warn">No state on Ship To, set tax by hand</span>';
+  }
+  updateTaxLabel(); updateNFClientHeader(); renderNetFinal();
+}
+function onCustomerChange(){
+  const r=custRecord();
+  $('q-client').value=$('nf-cust').value.trim();
+  if(currentSO){ currentSO=null; localStorage.removeItem('sbpCurrentSO'); }
+  $('nf-contact').innerHTML='<option value="">No contact</option>'+(r?r.people.map((c,i)=>
+    `<option value="${i}">${esc(((c.firstName||'')+' '+(c.lastName||'')).trim()||c.email||'Contact')}</option>`).join(''):'');
+  if(r&&r.people.length) $('nf-contact').value='0';
+  $('nf-shipto').innerHTML='<option value="billing">Same as Bill To</option>'+(r?r.showrooms.map(a=>
+    `<option value="${esc(a.id)}">Showroom: ${esc([a.street,a.city].filter(Boolean).join(', ')||'no address')}</option>`).join(''):'');
+  const codes=load('sbpClientCodes')||{}, terms=load('sbpClientTerms')||{};
+  $('nf-code').value = r ? (codes[r.key]||suggestCode(r.name)) : '';
+  if(r&&terms[r.key]) $('nf-terms').value=terms[r.key];
+  refreshCustomer();
+}
+
+/* ── PDF ── */
+function loadLogo(){
+  return fetch('img/sbp-sig-logo.png').then(r=>r.ok?r.blob():null).then(b=>!b?null:new Promise(res=>{
+    const fr=new FileReader();
+    fr.onload=()=>{ const im=new Image(); im.onload=()=>res({data:fr.result,w:im.naturalWidth,h:im.naturalHeight}); im.onerror=()=>res(null); im.src=fr.result; };
+    fr.onerror=()=>res(null); fr.readAsDataURL(b);
+  })).catch(()=>null);
+}
+
+function makeQuotePDF(q, logo){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'pt',format:'letter'});
+  const W=612, H=792, M=40, R=W-M;
+  const ink=[26,23,20], soft=[95,88,76], line=[220,214,204], gold=[154,122,60];
+  let y=M;
+  const txt=(s,x,yy,o)=>doc.text(String(s),x,yy,o||{});
+  const font=(sz,st,col)=>{ doc.setFont('helvetica',st||'normal'); doc.setFontSize(sz); doc.setTextColor(...(col||ink)); };
+  const rule=yy=>{ doc.setDrawColor(...line); doc.setLineWidth(0.8); doc.line(M,yy,R,yy); };
+  const newPage=()=>{ doc.addPage(); y=M; };
+  const need=h=>{ if(y+h>H-M-20) newPage(); };
+
+  // header: logo + SBP block left, QUOTE block right
+  if(logo){ const h=44, w=logo.w*h/logo.h; doc.addImage(logo.data,'PNG',M,y,Math.min(w,180),h); y+=52; }
+  font(11,'bold'); txt(SBP_INFO[0],M,y+4);
+  font(9,'normal',soft); SBP_INFO.slice(1).forEach((l,i)=>txt(l,M,y+17+i*12));
+  font(24,'bold',gold); txt('QUOTE',R,M+18,{align:'right'});
+  font(10,'bold'); txt('Quote # '+q.no,R,M+38,{align:'right'});
+  font(9,'normal',soft); txt('Date: '+q.date,R,M+52,{align:'right'});
+  if(q.project) txt('Project / PO: '+q.project,R,M+64,{align:'right'});
+  y+=17+4*12+14; rule(y); y+=18;
+
+  // bill to / ship to
+  const col2=M+(R-M)/2+10;
+  const party=(title,x,name,addr,extra)=>{
+    let yy=y; font(9,'bold',gold); txt(title,x,yy); yy+=14;
+    font(10,'bold'); doc.splitTextToSize(name,(R-M)/2-20).forEach(l=>{txt(l,x,yy); yy+=13;});
+    font(9,'normal'); (addr?fmtAddr(addr).split('\n'):['Address not on file']).forEach(l=>{txt(l,x,yy); yy+=12;});
+    font(9,'normal',soft); extra.filter(Boolean).forEach(l=>{txt(l,x,yy); yy+=12;});
+    return yy;
+  };
+  const c=q.contact;
+  const cLines=c?[((c.firstName||'')+' '+(c.lastName||'')).trim()?'Attn: '+((c.firstName||'')+' '+(c.lastName||'')).trim():'', c.phone?'P: '+c.phone+(c.ext?' x'+c.ext:''):'', c.email?'E: '+c.email:'']:[];
+  const y1=party('BILL TO',M,q.customer,q.bill,cLines);
+  const y2=party('SHIP TO',col2,q.customer,q.ship,[]);
+  y=Math.max(y1,y2)+8;
+
+  // info strip
+  const info=[['Sales Rep',q.rep||'-'],['Project / PO',q.project||'-'],['Terms',q.terms||'-'],['Quote #',q.no]];
+  const cw=(R-M)/info.length;
+  doc.setFillColor(245,240,235); doc.rect(M,y,R-M,34,'F');
+  info.forEach((p,i)=>{ font(7.5,'bold',soft); txt(p[0].toUpperCase(),M+8+i*cw,y+12); font(9,'normal'); txt(doc.splitTextToSize(String(p[1]),cw-12)[0],M+8+i*cw,y+26); });
+  y+=50;
+
+  // items table
+  const cols=[{h:'Description',x:M,w:250},{h:'Slabs',x:M+250,w:50,a:'right'},{h:'Qty (SF)',x:M+300,w:70,a:'right'},{h:'Unit Price',x:M+370,w:70,a:'right'},{h:'Extended',x:M+440,w:R-M-440,a:'right'}];
+  const head=()=>{ font(8,'bold',soft); cols.forEach(cl=>txt(cl.h.toUpperCase(),cl.a?cl.x+cl.w-4:cl.x+4,y,cl.a?{align:'right'}:{})); y+=6; rule(y); y+=14; };
+  head();
+  q.items.forEach(it=>{
+    const sf=in2ft2(it.l,it.h)*it.qty, ext=sf*it.ppsf;
+    const spec=[it.finish,it.thick,it.dimLabel,it.lot?'Lot '+it.lot:''].filter(Boolean).join(' · ');
+    const descL=doc.splitTextToSize(it.color,cols[0].w-8), specL=doc.splitTextToSize(spec,cols[0].w-8);
+    const h=descL.length*12+specL.length*11+8;
+    if(y+h>H-M-20){ newPage(); head(); }
+    font(9.5,'bold'); descL.forEach((l,i)=>txt(l,M+4,y+i*12));
+    font(9,'normal');
+    txt(String(it.qty),cols[1].x+cols[1].w-4,y,{align:'right'});
+    txt(sf.toFixed(2),cols[2].x+cols[2].w-4,y,{align:'right'});
+    txt(money(it.ppsf),cols[3].x+cols[3].w-4,y,{align:'right'});
+    txt(money(ext),cols[4].x+cols[4].w-4,y,{align:'right'});
+    font(8,'normal',soft); specL.forEach((l,i)=>txt(l,M+4,y+descL.length*12+i*11));
+    y+=h; doc.setDrawColor(236,231,223); doc.line(M,y-6,R,y-6); y+=6;
+  });
+  if(q.t.del){ need(24); font(9.5,'bold'); txt('Delivery Fee',M+4,y); font(9,'normal'); txt(money(q.t.del),R-4,y,{align:'right'}); y+=18; }
+
+  // totals
+  need(80); y+=4;
+  const tot=(l,v,b)=>{ font(b?10.5:9.5,b?'bold':'normal'); txt(l,R-170,y); txt(v,R-4,y,{align:'right'}); y+=16; };
+  tot('Subtotal',money(q.t.sub));
+  tot(q.taxIL?'Tax (IL 8.25%)':'Tax (EXEMPT OOS-OUT OF STATE 0%)',money(q.t.tax));
+  doc.setDrawColor(...line); doc.line(R-170,y-10,R,y-10); y+=2;
+  tot('Total',money(q.t.total),true);
+  y+=6; need(30);
+  font(8.5,'italic',soft); doc.splitTextToSize(VALIDITY,R-M).forEach(l=>{txt(l,M,y); y+=11;});
+  y+=10;
+
+  // terms
+  need(30); font(10,'bold'); txt('Terms and Conditions',M,y); y+=14;
+  TERMS.forEach(([hd,body])=>{
+    need(30); font(8,'bold'); txt(hd,M,y); y+=11;
+    font(7.5,'normal',soft);
+    body.split('\n').forEach(par=>{ doc.splitTextToSize(par,R-M).forEach(l=>{ need(10); txt(l,M,y); y+=9.5; }); y+=2; });
+    y+=5;
+  });
+  need(30); y+=10; font(9,'normal');
+  txt('Name: ______________________________   Signature: ________________________   Date: ______________',M,y);
+
+  // footer on every page
+  const pages=doc.getNumberOfPages();
+  for(let i=1;i<=pages;i++){ doc.setPage(i); font(7.5,'normal',soft); txt(`${q.no}  ·  Page ${i} of ${pages}`,R,H-22,{align:'right'}); txt('Quote, not a sales order. Slabs are not held until a sales order is issued.',M,H-22); }
+  return doc;
+}
+
+/* ── Make quote PDF button ── */
+$('nf-email').addEventListener('click',()=>{
+  if(!netItems.length){ showToast('Add items to the quote first'); return; }
+  const r=custRecord();
+  if(!r){ showToast('Pick a customer first'); $('nf-cust').focus(); return; }
+  if(!window.jspdf){ showToast('PDF tool did not load. Check your connection'); return; }
+  if(!currentSO){ currentSO=buildQuoteNo(projSlug()?0:takeCount()); save('sbpCurrentSO',currentSO); }
+  const codes=load('sbpClientCodes')||{}; codes[r.key]=$('nf-code').value.trim(); save('sbpClientCodes',codes);
+  const terms=load('sbpClientTerms')||{}; terms[r.key]=$('nf-terms').value.trim(); save('sbpClientTerms',terms);
+  save('sbpRep',$('nf-rep').value.trim());
+  const ship=shipAddr(r), t=nfTotals();
+  const q={no:currentSO, date:$('q-date').value||today(), customer:r.name, bill:r.billing, ship,
+           contact:r.people[parseInt($('nf-contact').value,10)]||null,
+           project:$('nf-project').value.trim(), rep:$('nf-rep').value.trim(), terms:$('nf-terms').value.trim(),
+           items:netItems, t, taxIL:nfTax};
+  showToast('Making PDF…');
+  loadLogo().then(logo=>{
+    try{
+      const doc=makeQuotePDF(q,logo);
+      doc.save(currentSO.replace('#','No')+'.pdf');
+      soArchive=soArchive.filter(o=>o.so!==currentSO);
+      soArchive.unshift({so:currentSO, client:r.name, date:q.date, project:q.project,
+        items:JSON.parse(JSON.stringify(netItems)), subtotal:t.sub, taxApplied:nfTax, taxAmt:t.tax, total:t.total, sentAt:Date.now()});
+      save('sbpSOArchive',soArchive);
+      updateNFClientHeader();
+      showToast('Quote PDF ready ✓');
+    }catch(e){ console.error(e); showToast('Could not make the PDF'); }
+  });
+});
+
+/* ── wiring ── */
+makeToggle('nf-del-toggle', v=>{ nfDel=v; $('nf-fee-row').classList.toggle('hidden',!v); renderNetFinal(); });
+$('nf-del-fee').addEventListener('input', renderNetFinal);
+$('nf-cust').addEventListener('focus', loadBook);
+$('nf-cust').addEventListener('change', onCustomerChange);
+$('nf-cust').addEventListener('input', ()=>{ if(book.names.includes($('nf-cust').value.trim())) onCustomerChange(); else updateNFClientHeader(); });
+$('nf-shipto').addEventListener('change', refreshCustomer);
+['nf-project','nf-code'].forEach(id=>$(id).addEventListener('input',()=>{ if(currentSO){ currentSO=null; localStorage.removeItem('sbpCurrentSO'); } updateNFClientHeader(); }));
+$('nf-rep').value=load('sbpRep')||'';
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) loadBook(); });
+loadBook();
 
 /* ── Boot ── */
 $('q-photo-wrap').classList.toggle('hidden', qMat!=='natural');
